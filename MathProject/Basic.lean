@@ -141,6 +141,13 @@ def mk {α : Type} (s : Product.Section (U : Filter I) (fun _ ↦ α)) : Ultra U
 def ofFun {α : Type} (f : I → α) : Ultra U α :=
   mk ⟨univ, univ_mem, fun i ↦ f i⟩
 
+/-- Two total functions give the same element of the ultrapower exactly when they agree for
+`U`-almost every index: `[f] = [g] ↔ f =ᶠ[U] g`. -/
+theorem ofFun_eq_ofFun {α : Type} {f g : I → α} :
+    ofFun (U := U) f = ofFun g ↔ f =ᶠ[(U : Filter I)] g :=
+  ⟨fun h ↦ (Quotient.exact h).mono fun _ hi ↦ hi trivial trivial,
+    fun h ↦ Quotient.sound (h.mono fun _ hi _ _ ↦ hi)⟩
+
 /-- The standard embedding `α → Ultra U α`: `a` is sent to the class of the constant
 function with value `a`. -/
 @[coe] def lift {α : Type} (a : α) : Ultra U α := ofFun (fun _ ↦ a)

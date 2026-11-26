@@ -875,6 +875,7 @@ def map (m : α → β) (f : Filter α) : Filter β where
   sets_of_superset hs st := mem_of_superset hs fun _x hx ↦ st hx
   inter_sets hs ht := inter_mem hs ht
 
+-- Ultrafilter β
 /-- `Filter.Tendsto` is the generic "limit of a function" predicate.
   `Tendsto f l₁ l₂` asserts that for every `l₂` neighborhood `a`,
   the `f`-preimage of `a` is an `l₁` neighborhood.
