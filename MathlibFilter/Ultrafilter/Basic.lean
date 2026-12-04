@@ -75,50 +75,7 @@ theorem exists_ultrafilter_of_finite_inter_nonempty (S : Set (Set α))
       ht.coe_toFinset ▸ cond ht.toFinset (ht.coe_toFinset.symm ▸ hts)
   ⟨of (generate S), fun _ ht => (of_le <| generate S) <| GenerateSets.basic ht⟩
 
-/-! ### `Ultrafilter.curry`: the `Filter.curry` API lifted to ultrafilters -/
-
-section Curry
-
-variable {γ : Type*} {f : Ultrafilter α} {g : Ultrafilter β} {t : Set β}
-
-theorem eventually_curry_iff {p : α × β → Prop} :
-    (∀ᶠ x in f.curry g, p x) ↔ ∀ᶠ x in f, ∀ᶠ y in g, p (x, y) :=
-  .rfl
-
-theorem frequently_curry_iff {p : α × β → Prop} :
-    (∃ᶠ x in f.curry g, p x) ↔ ∃ᶠ x in f, ∃ᶠ y in g, p (x, y) := by
-  simp_rw [Filter.Frequently, not_iff_not, not_not, eventually_curry_iff]
-
-theorem mem_curry_iff {s : Set (α × β)} :
-    s ∈ f.curry g ↔ ∀ᶠ x : α in f, ∀ᶠ y : β in g, (x, y) ∈ s := Iff.rfl
-
-
-
-
-theorem curry_le_prod : l.curry m ≤ l ×ˢ m := fun _ => Eventually.curry
-
-theorem Tendsto.curry {f : α → β → γ} {la : Filter α} {lb : Filter β} {lc : Filter γ}
-    (h : ∀ᶠ a in la, Tendsto (fun b : β => f a b) lb lc) : Tendsto ↿f (la.curry lb) lc :=
-  fun _s hs => h.mono fun _a ha => ha hs
-
-theorem frequently_curry_prod_iff :
-    (∃ᶠ x in l.curry m, x ∈ s ×ˢ t) ↔ (∃ᶠ x in l, x ∈ s) ∧ ∃ᶠ y in m, y ∈ t := by
-  simp [frequently_curry_iff]
-
-theorem eventually_curry_prod_iff [NeBot l] [NeBot m] :
-    (∀ᶠ x in l.curry m, x ∈ s ×ˢ t) ↔ s ∈ l ∧ t ∈ m := by
-  simp [eventually_curry_iff]
-
-theorem prod_mem_curry (hs : s ∈ l) (ht : t ∈ m) : s ×ˢ t ∈ l.curry m :=
-  curry_le_prod <| prod_mem_prod hs ht
-
-end Curry
-
-end Ultrafilter
-
 namespace Filter
-
-open Ultrafilter
 
 @[to_dual]
 lemma atTop_eq_pure_of_isTop [PartialOrder α] {x : α} (hx : IsTop x) :
@@ -166,3 +123,39 @@ theorem mem_hyperfilter_of_finite_compl {s : Set α} (hf : Set.Finite sᶜ) : s 
 end Hyperfilter
 
 end Filter
+
+section Curry
+
+variable {γ : Type*} {f : Ultrafilter α} {g : Ultrafilter β} {s : Set α} {t : Set β}
+
+theorem eventually_curry_iff {p : α × β → Prop} :
+    (∀ᶠ x in f.curry g, p x) ↔ ∀ᶠ x in f, ∀ᶠ y in g, p (x, y) :=
+  Filter.eventually_curry_iff
+
+theorem frequently_curry_iff (p : α × β → Prop) :
+    (∃ᶠ x in f.curry g, p x) ↔ ∃ᶠ x in f, ∃ᶠ y in g, p (x, y) :=
+  Filter.frequently_curry_iff p
+
+theorem tendsto_curry {φ : α → β → γ} {lc : Ultrafilter γ}
+    (h : ∀ᶠ a in f, Tendsto (fun b ↦ φ a b) g lc) : Tendsto ↿φ (f.curry g) lc :=
+  Filter.Tendsto.curry h
+
+theorem prod_mem_curry_iff : s ×ˢ t ∈ f.curry g ↔ s ∈ f ∧ t ∈ g :=
+  Filter.eventually_curry_prod_iff
+
+theorem prod_mem_curry (hs : s ∈ f) (ht : t ∈ g) : s ×ˢ t ∈ f.curry g :=
+  Ultrafilter.prod_mem_curry_iff.2 ⟨hs, ht⟩
+
+theorem curry_le_prod : ↑(f.curry g ) ≤ (f : Filter α) ×ˢ (g : Filter β) :=
+  Filter.curry_le_prod
+
+theorem frequently_curry_prod_iff :
+    (∃ᶠ x in f.curry g, x ∈ s ×ˢ t) ↔ (∃ᶠ x in f, x ∈ s) ∧ ∃ᶠ y in g, y ∈ t :=
+  Filter.frequently_curry_prod_iff
+
+theorem eventually_curry_prod_iff : (∀ᶠ x in f.curry g, x ∈ s ×ˢ t) ↔ s ∈ f ∧ t ∈ g :=
+  Filter.eventually_curry_prod_iff
+
+end Curry
+
+end Ultrafilter
